@@ -30,6 +30,15 @@
   }));
   lb.addEventListener('click', () => { lb.hidden = true; });
 
+  // UTM-Parameter ohne Cookies: sie werden nur über die internen Links weitergegeben
+  const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  const utm = new URLSearchParams();
+  new URLSearchParams(location.search).forEach((val, key) => { if (UTM.includes(key) && val) utm.set(key, val.slice(0, 300)); });
+  if ([...utm].length) $$('a[href]').forEach(a => {
+    const m = a.getAttribute('href').match(/^([\w-]+\.html)(#.*)?$/);
+    if (m) a.setAttribute('href', m[1] + '?' + utm + (m[2] || ''));
+  });
+
   // Online-Termin: Standort → Leistung → Artistin → Kontakt
   const book = $('#book'), form = $('#book-form'), steps = $$('.step', form), dots = $$('.dots li');
   let cur = 0;
@@ -50,13 +59,30 @@
     if (e.key === 'Escape') { openBook(false); openDrawer(false); lb.hidden = true; }
   });
 
-  // Absenden: keine Datenbank, die Anfrage geht als WhatsApp-Nachricht an das Studio
+  // Absenden: Anfrage in die Tabelle des Studios schreiben und als WhatsApp-Nachricht öffnen
+  const LEADS_URL = '';
+  let lastSent = '';
+  const saveLead = data => {
+    const body = new URLSearchParams(data), key = body.toString();
+    if (!LEADS_URL || key === lastSent) return;
+    lastSent = key;
+    $('#b-done').hidden = true;
+    fetch(LEADS_URL, { method: 'POST', body, keepalive: true })
+      .then(r => r.json())
+      .then(r => { if (!r.ok) throw new Error(r.error); $('#b-done').hidden = false; })
+      .catch(() => { lastSent = ''; });
+  };
   form.addEventListener('submit', e => {
     e.preventDefault();
     const v = n => (form.elements[n]?.value || '').trim();
     const ok = v('name') && /\S+@\S+\.\S+/.test(v('email')) && v('telefon') && $('#b-ok').checked;
     $('#b-err').hidden = ok;
     if (!ok) return;
+    saveLead({
+      name: v('name'), telefon: v('telefon'), email: v('email'), leistung: v('leistung'), artistin: v('artistin'),
+      wunsch: v('wunsch'), standort: v('standort'), seite: document.title.split(' | ')[0], website: v('website'),
+      ...Object.fromEntries(utm)
+    });
     const msg = [
       'Terminanfrage über die Website',
       'Standort: ' + v('standort'),
