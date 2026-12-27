@@ -60,7 +60,7 @@
   });
 
   // Absenden: Anfrage in die Tabelle des Studios schreiben und als WhatsApp-Nachricht öffnen
-  const LEADS_URL = '';
+  const LEADS_URL = 'https://script.google.com/macros/s/AKfycbwXv4fr855rRrYVpj6Y8Qc4i7184ZmtFdynF0I9IXp4kLEjs9azpNmFOY1EYnq41XzKFA/exec';
   let lastSent = '';
   const saveLead = data => {
     const body = new URLSearchParams(data), key = body.toString();
