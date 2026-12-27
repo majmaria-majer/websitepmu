@@ -200,3 +200,7 @@ body.st-open .fab{display:none}
 .case__cta{font-weight:700;font-size:15.5px;line-height:1.45;margin:0 0 12px}
 @media(max-width:760px){.case__g--3,.case__g--4{--c:2}}
 @media(max-width:420px){.case__g{--c:1!important}}
+.legal__copy{overflow-wrap:anywhere}
+.legal__copy h3{margin-top:1.6em}
+.legal__copy h4,.legal__copy h5{font-size:1em;font-weight:700;margin:1.2em 0 .4em}
+.legal__copy h5{font-weight:600}
