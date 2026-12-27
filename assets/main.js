@@ -53,7 +53,13 @@
   };
   $$('.js-book').forEach(b => b.addEventListener('click', () => openBook(true)));
   $$('.js-book-close').forEach(b => b.addEventListener('click', () => openBook(false)));
-  $$('.js-next', form).forEach(b => b.addEventListener('click', () => show(Math.min(cur + 1, steps.length - 1))));
+  // Leistung ist auf den Leistungsseiten vorausgewählt, auf den übrigen Seiten muss sie gewählt werden
+  const noService = () => { const no = !form.elements.leistung.value; $('#b-err-l').hidden = !no; return no; };
+  $$('.js-next', form).forEach(b => b.addEventListener('click', () => {
+    if ($('[name="leistung"]', steps[cur]) && noService()) return;
+    show(Math.min(cur + 1, steps.length - 1));
+  }));
+  $$('[name="leistung"]', form).forEach(r => r.addEventListener('change', noService));
   $$('.js-back', form).forEach(b => b.addEventListener('click', () => show(Math.max(cur - 1, 0))));
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { openBook(false); openDrawer(false); lb.hidden = true; }
