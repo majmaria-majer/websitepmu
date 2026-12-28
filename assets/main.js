@@ -68,10 +68,20 @@
   // Absenden: Anfrage in die Tabelle des Studios schreiben und als WhatsApp-Nachricht öffnen
   const LEADS_URL = 'https://script.google.com/macros/s/AKfycbwXv4fr855rRrYVpj6Y8Qc4i7184ZmtFdynF0I9IXp4kLEjs9azpNmFOY1EYnq41XzKFA/exec';
   let lastSent = '';
+  // Lead an Meta nur mit Einwilligung (fbq gibt es erst danach). Browser und Conversions API
+  // melden dieselbe event_id, damit Meta die Anfrage nur einmal zählt.
+  const trackLead = data => {
+    if (!window.fbq || data.website) return {};
+    const event_id = 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+    fbq('track', 'Lead', { content_name: data.leistung }, { eventID: event_id });
+    const cookie = n => document.cookie.match('(?:^|; )' + n + '=([^;]*)')?.[1] || '';
+    return { consent: 'yes', event_id, fbp: cookie('_fbp'), fbc: cookie('_fbc'), agent: navigator.userAgent, url: location.href };
+  };
   const saveLead = data => {
-    const body = new URLSearchParams(data), key = body.toString();
-    if (!LEADS_URL || key === lastSent) return;
+    const key = new URLSearchParams(data).toString();
+    if (key === lastSent) return;
     lastSent = key;
+    const body = new URLSearchParams({ ...data, ...trackLead(data) });
     $('#b-done').hidden = true;
     fetch(LEADS_URL, { method: 'POST', body, keepalive: true })
       .then(r => r.json())
@@ -131,7 +141,7 @@
 
 // Meta Pixel: wird erst nach Einwilligung geladen, vorher keine Verbindung zu Meta
 (() => {
-  const PIXEL_ID = '999664183009362', KEY = 'maj_consent';
+  const PIXEL_ID = '999664183009362', KEY = 'maj_consent_2';
   const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   const save = v => { try { localStorage.setItem(KEY, v); } catch { /* Auswahl gilt dann nur für diese Seite */ } };
 
@@ -157,7 +167,7 @@
 
   const bar = document.createElement('section');
   bar.className = 'ck'; bar.hidden = true; bar.setAttribute('aria-label', 'Cookie-Einstellungen');
-  bar.innerHTML = `<p><b>Dürfen wir den Meta Pixel nutzen?</b> Damit messen wir, ob unsere Anzeigen auf Instagram und Facebook wirken, und können Ihnen dort passende Anzeigen zeigen. Dafür werden Cookies gesetzt und Daten an Meta übermittelt, auch in die USA. Ihre Einwilligung ist freiwillig und jederzeit über „Cookie-Einstellungen“ unten auf der Seite widerrufbar. Mehr dazu: <a href="datenschutz.html#cookies">Datenschutz</a> · <a href="impressum.html">Impressum</a></p>
+  bar.innerHTML = `<p><b>Dürfen wir den Meta Pixel nutzen?</b> Damit messen wir, ob unsere Anzeigen auf Instagram und Facebook wirken, und können Ihnen dort passende Anzeigen zeigen. Dafür werden Cookies gesetzt und Daten an Meta übermittelt, auch in die USA. Senden Sie eine Terminanfrage, erhält Meta auch Ihre E-Mail und Telefonnummer als Hashwert. Ihre Einwilligung ist freiwillig und jederzeit über „Cookie-Einstellungen“ unten auf der Seite widerrufbar. Mehr dazu: <a href="datenschutz.html#cookies">Datenschutz</a> · <a href="impressum.html">Impressum</a></p>
 <div class="ck__b"><button type="button" class="btn btn--dark" data-ck="no">Ablehnen</button><button type="button" class="btn btn--dark" data-ck="yes">Akzeptieren</button></div>`;
   document.body.append(bar);
   const open = o => { bar.hidden = !o; document.body.classList.toggle('ck-on', o); };
