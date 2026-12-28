@@ -128,3 +128,50 @@
   document.addEventListener('keydown', ev => { if (m.hidden) return;
     if (ev.key === 'Escape') close(); if (ev.key === 'ArrowRight') show(i + 1); if (ev.key === 'ArrowLeft') show(i - 1); });
 })();
+
+// Meta Pixel: wird erst nach Einwilligung geladen, vorher keine Verbindung zu Meta
+(() => {
+  const PIXEL_ID = '999664183009362', KEY = 'maj_consent';
+  const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const save = v => { try { localStorage.setItem(KEY, v); } catch { /* Auswahl gilt dann nur für diese Seite */ } };
+
+  const loadPixel = () => {
+    if (window.fbq) return;
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', PIXEL_ID);
+    fbq('track', 'PageView');
+  };
+  const dropCookies = () => {
+    const host = location.hostname.split('.');
+    ['_fbp', '_fbc'].forEach(n => host.forEach((_, i) => ['', '; domain=.' + host.slice(i).join('.')].forEach(d => {
+      document.cookie = n + '=; Max-Age=0; path=/' + d;
+    })));
+  };
+
+  const bar = document.createElement('section');
+  bar.className = 'ck'; bar.hidden = true; bar.setAttribute('aria-label', 'Cookie-Einstellungen');
+  bar.innerHTML = `<p><b>Dürfen wir den Meta Pixel nutzen?</b> Damit messen wir, ob unsere Anzeigen auf Instagram und Facebook wirken, und können Ihnen dort passende Anzeigen zeigen. Dafür werden Cookies gesetzt und Daten an Meta übermittelt, auch in die USA. Ihre Einwilligung ist freiwillig und jederzeit über „Cookie-Einstellungen“ unten auf der Seite widerrufbar. Mehr dazu: <a href="datenschutz.html#cookies">Datenschutz</a> · <a href="impressum.html">Impressum</a></p>
+<div class="ck__b"><button type="button" class="btn btn--dark" data-ck="no">Ablehnen</button><button type="button" class="btn btn--dark" data-ck="yes">Akzeptieren</button></div>`;
+  document.body.append(bar);
+  const open = o => { bar.hidden = !o; document.body.classList.toggle('ck-on', o); };
+  bar.addEventListener('click', e => {
+    const v = e.target.closest('[data-ck]')?.dataset.ck;
+    if (!v) return;
+    save(v); open(false);
+    if (v === 'yes') return loadPixel();
+    dropCookies();
+    if (window.fbq) location.reload();
+  });
+  document.querySelectorAll('.ck-open').forEach(b => b.addEventListener('click', () => open(true)));
+
+  const choice = read();
+  if (choice === 'yes') loadPixel();
+  else if (choice !== 'no') open(true);
+})();

@@ -206,3 +206,10 @@ body.st-open .fab{display:none}
 .legal__copy h5{font-weight:600}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .done{color:#2f6b3a;font-weight:600;font-size:14px;margin:0 0 12px}
+.ck{position:fixed;left:12px;right:12px;bottom:12px;z-index:35;max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 32px rgba(0,0,0,.22);padding:16px 18px}
+.ck p{margin:0 0 12px;font-size:13px;line-height:1.5}
+.ck__b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ck__b .btn{min-height:46px;padding:10px 12px}
+.ck-on .fab{display:none}
+.ck-open{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.ck-open:hover{text-decoration:underline;text-decoration-color:var(--lime)}
