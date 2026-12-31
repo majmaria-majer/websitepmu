@@ -46,13 +46,16 @@
     cur = i;
     steps.forEach((s, k) => { s.hidden = k !== i; });
     dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    $('#b-pick').textContent = form.elements.leistung.value + ' · ' + form.elements.artistin.value;
   };
   const openBook = o => {
     book.hidden = !o;
-    if (o) { show(0); drawer.hidden = true; }
+    // Nur ein Standort: Schritt 1 entfällt. Ist die Leistung schon gewählt, geht es direkt zu den Kontaktdaten
+    if (o) { show(form.elements.leistung.value ? 3 : 1); drawer.hidden = true; }
   };
   $$('.js-book').forEach(b => b.addEventListener('click', () => openBook(true)));
   $$('.js-book-close').forEach(b => b.addEventListener('click', () => openBook(false)));
+  $('#b-edit').addEventListener('click', () => show(1));
   // Leistung ist auf den Leistungsseiten vorausgewählt, auf den übrigen Seiten muss sie gewählt werden
   const noService = () => { const no = !form.elements.leistung.value; $('#b-err-l').hidden = !no; return no; };
   $$('.js-next', form).forEach(b => b.addEventListener('click', () => {
@@ -165,9 +168,15 @@
     })));
   };
 
+  // WhatsApp- und Telefon-Klicks als Contact melden, nur mit Einwilligung (fbq gibt es erst danach)
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="wa.me/"], a[href^="tel:"]');
+    if (a && window.fbq) fbq('track', 'Contact', { content_name: document.title.split(' | ')[0], method: a.protocol === 'tel:' ? 'phone' : 'whatsapp' });
+  });
+
   const bar = document.createElement('section');
   bar.className = 'ck'; bar.hidden = true; bar.setAttribute('aria-label', 'Cookie-Einstellungen');
-  bar.innerHTML = `<p><b>Dürfen wir den Meta Pixel nutzen?</b> Damit messen wir, ob unsere Anzeigen auf Instagram und Facebook wirken, und können Ihnen dort passende Anzeigen zeigen. Dafür werden Cookies gesetzt und Daten an Meta übermittelt, auch in die USA. Senden Sie eine Terminanfrage, erhält Meta auch Ihre E-Mail und Telefonnummer als Hashwert. Ihre Einwilligung ist freiwillig und jederzeit über „Cookie-Einstellungen“ unten auf der Seite widerrufbar. Mehr dazu: <a href="datenschutz.html#cookies">Datenschutz</a> · <a href="impressum.html">Impressum</a></p>
+  bar.innerHTML = `<p><b>Dürfen wir den Meta Pixel nutzen?</b> Wir messen damit unsere Anzeigen und zeigen Ihnen passende Werbung. Cookies und Nutzungsdaten, bei einer Terminanfrage auch E-Mail und Telefon als Hashwert, gehen an Meta, auch in die USA. Freiwillig und jederzeit unter „Cookie-Einstellungen“ widerrufbar. <a href="datenschutz.html#cookies">Datenschutz</a> · <a href="impressum.html">Impressum</a></p>
 <div class="ck__b"><button type="button" class="btn btn--dark" data-ck="no">Ablehnen</button><button type="button" class="btn btn--dark" data-ck="yes">Akzeptieren</button></div>`;
   document.body.append(bar);
   const open = o => { bar.hidden = !o; document.body.classList.toggle('ck-on', o); };
