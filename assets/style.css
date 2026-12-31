@@ -227,3 +227,16 @@ body.st-open .ck{display:none}
 .stm__v{height:var(--ph)}
 .stm__bars{left:50%;right:auto;transform:translateX(-50%);width:calc(min(var(--ph)*9/16,100vw - 20px) - 48px)}
 @media (max-width:620px){.stm{--ph:min(calc(var(--sh) - 160px),760px)}.stm__v{height:var(--ph)}.stm__bars{left:50%;right:auto;width:calc(min(var(--ph)*9/16,100vw - 20px) - 36px)}}
+
+/* Start block on service pages: price, rating, address and actions before the stories */
+.start{text-align:center;margin:0 auto 22px}
+.start ul{list-style:none;padding:0;margin:0 0 14px;font-size:14px;line-height:1.7}
+.start .cta-row{justify-content:center;margin:0}
+.pick{font-size:14px;margin:-8px 0 14px}
+.pick button{font:inherit;font-weight:700;background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer;color:inherit}
+@media(max-width:820px){
+  .crumbs{display:none}
+  .h1u{margin:14px auto 10px}
+  .start .cta-row{gap:8px;flex-wrap:nowrap}.start .btn{flex:1;padding:10px 12px;font-size:14px}
+  .ck{padding:12px 14px}.ck p{font-size:12px;line-height:1.4;margin-bottom:10px}
+}
